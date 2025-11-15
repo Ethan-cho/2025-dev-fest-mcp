@@ -1,5 +1,8 @@
 // TextGenerator.jsx (기초 실습 - genai 적용 전)
 import { useState } from "react";
+import { GoogleGenAI } from '@google/genai';
+
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
 
 export default function TextGenerator() {
   const [prompt, setPrompt] = useState("");
@@ -18,16 +21,20 @@ export default function TextGenerator() {
     setResult("");
 
     try {
-      // TODO: 여기에 실제 AI 텍스트 생성 로직을 구현해야 합니다.
-      // 현재는 mock 응답을 반환합니다.
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.0-flash',
+        contents: prompt,
+        config: {
+          maxOutputTokens: 500,
+          temperature: 0.7,
+          topP: 0.9,
+          topK: 40
+        }
+      });
 
-      setResult(
-        `[Mock Response]\n입력하신 프롬프트: "${prompt}"\n\n` +
-          `실제 구현에서는 여기에 AI가 생성한 텍스트가 표시됩니다.\n` +
-          `Context7을 이용해 google/genai 라이브러리를 학습하고 이 부분을 구현해보세요!`
-      );
+      setResult(response.text);
     } catch (err) {
+      console.error('Generation error:', err);
       setError(err.message || "텍스트 생성 중 오류가 발생했습니다.");
     } finally {
       setIsLoading(false);
